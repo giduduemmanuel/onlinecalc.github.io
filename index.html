@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Super Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #00cec9;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f0f0f0;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #ff7675;
+            --text: #ffffff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            --glow: 0 0 15px rgba(108, 92, 231, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(26, 26, 46, 0.8);
+            box-shadow: var(--shadow);
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 206, 201, 0.5);
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .note {
+            color: var(--warning);
+            font-size: 0.9rem;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent), transparent);
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .calculator-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .calc-option {
+            background: var(--darker);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 15px 25px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .calc-option:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: var(--glow);
+        }
+
+        .calc-option.active {
+            background: var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        .calculator-section {
+            background: rgba(26, 26, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            display: none;
+        }
+
+        .calculator-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--secondary);
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            background: var(--darker);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.5);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .btn i {
+            font-size: 0.9rem;
+        }
+
+        .result-box {
+            background: var(--darker);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 206, 201, 0.3);
+        }
+
+        /* Ordinary Calculator Styles */
+        .calc-container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .calc-display {
+            background: var(--darker);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: right;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            min-height: 80px;
+            overflow: auto;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: var(--darker);
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .calc-btn:hover {
+            background: var(--primary);
+        }
+
+        .calc-btn.operator {
+            background: var(--primary);
+        }
+
+        .calc-btn.operator:hover {
+            background: var(--accent);
+        }
+
+        .calc-btn.equals {
+            background: var(--success);
+            grid-column: span 2;
+        }
+
+        .calc-btn.clear {
+            background: var(--danger);
+        }
+
+        /* Shapes Calculator Styles */
+        .shape-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .shape-input {
+            display: none;
+        }
+
+        .shape-input.active {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .calculator-selector {
+                flex-direction: column;
+            }
+            
+            .calc-option {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .calc-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .shape-inputs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calc-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .shape-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Modern Super Calculator</h1>
+            <p class="subtitle">EMMANUEL GIDUDU (HTML, CSS, JavaScript) PROJECT</p>
+            <p class="note">If the page buttons are not responding, please refresh the page</p>
+        </header>
+
+        <div class="calculator-selector">
+            <div class="calc-option active" data-target="currency">
+                <i class="fas fa-exchange-alt"></i> Currency Conversion
+            </div>
+            <div class="calc-option" data-target="ordinary">
+                <i class="fas fa-calculator"></i> Ordinary Calculator
+            </div>
+            <div class="calc-option" data-target="shapes">
+                <i class="fas fa-shapes"></i> Shapes Calculator
+            </div>
+            <div class="calc-option" data-target="temperature">
+                <i class="fas fa-temperature-high"></i> Temperature Converter
+            </div>
+        </div>
+
+        <!-- Currency Converter Section -->
+        <section id="currency" class="calculator-section active">
+            <h2 class="section-title"><i class="fas fa-exchange-alt"></i> Currency Converter</h2>
+            
+            <div class="input-group">
+                <label for="currencyValue">Enter amount in USD:</label>
+                <input type="number" id="currencyValue" placeholder="Enter value in dollars" min="0" step="0.01">
+            </div>
+            
+            <div class="input-group">
+                <label for="currencyResult">Result in Ugandan Shillings:</label>
+                <input type="text" id="currencyResult" placeholder="Result will appear here" readonly>
+            </div>
+            
+            <button id="currencyConvert" class="btn"><i class="fas fa-sync-alt"></i> Convert</button>
+            
+            <div class="input-group">
+                <label>Exchange Rate:</label>
+                <div class="result-box">1 USD = 3,700 UGX</div>
+            </div>
+        </section>
+
+        <!-- Ordinary Calculator Section -->
+        <section id="ordinary" class="calculator-section">
+            <h2 class="section-title"><i class="fas fa-calculator"></i> Ordinary Calculator</h2>
+            
+            <div class="calc-container">
+                <div class="calc-display" id="calcDisplay">0</div>
+                
+                <div class="calc-buttons">
+                    <button class="calc-btn clear" onclick="clearDisplay()">C</button>
+                    <button class="calc-btn operator" onclick="deleteLast()">DEL</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('%')">%</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('/')">/</button>
+                    
+                    <button class="calc-btn" onclick="appendToDisplay('7')">7</button>
+                    <button class="calc-btn" onclick="appendToDisplay('8')">8</button>
+                    <button class="calc-btn" onclick="appendToDisplay('9')">9</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('*')">×</button>
+                    
+                    <button class="calc-btn" onclick="appendToDisplay('4')">4</button>
+                    <button class="calc-btn" onclick="appendToDisplay('5')">5</button>
+                    <button class="calc-btn" onclick="appendToDisplay('6')">6</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('-')">-</button>
+                    
+                    <button class="calc-btn" onclick="appendToDisplay('1')">1</button>
+                    <button class="calc-btn" onclick="appendToDisplay('2')">2</button>
+                    <button class="calc-btn" onclick="appendToDisplay('3')">3</button>
+                    <button class="calc-btn operator" onclick="appendToDisplay('+')">+</button>
+                    
+                    <button class="calc-btn" onclick="appendToDisplay('0')">0</button>
+                    <button class="calc-btn" onclick="appendToDisplay('.')">.</button>
+                    <button class="calc-btn equals" onclick="calculate()">=</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shapes Calculator Section -->
+        <section id="shapes" class="calculator-section">
+            <h2 class="section-title"><i class="fas fa-shapes"></i> Shapes Calculator</h2>
+            
+            <div class="input-group">
+                <label for="shapeType">Select Shape Type:</label>
+                <select id="shapeType">
+                    <option value="rectangle">Rectangle</option>
+                    <option value="triangle">Triangle</option>
+                    <option value="circle">Circle</option>
+                    <option value="ellipse">Ellipse</option>
+                </select>
+            </div>
+            
+            <div class="shape-inputs">
+                <div class="input-group shape-input active" id="rectangleInputs">
+                    <label for="length">Length:</label>
+                    <input type="number" id="length" placeholder="Enter length">
+                </div>
+                
+                <div class="input-group shape-input active" id="rectangleInputs2">
+                    <label for="width">Width:</label>
+                    <input type="number" id="width" placeholder="Enter width">
+                </div>
+                
+                <div class="input-group shape-input" id="triangleInputs">
+                    <label for="base">Base:</label>
+                    <input type="number" id="base" placeholder="Enter base">
+                </div>
+                
+                <div class="input-group shape-input" id="triangleInputs2">
+                    <label for="height">Height:</label>
+                    <input type="number" id="height" placeholder="Enter height">
+                </div>
+                
+                <div class="input-group shape-input" id="circleInputs">
+                    <label for="radius">Radius:</label>
+                    <input type="number" id="radius" placeholder="Enter radius">
+                </div>
+                
+                <div class="input-group shape-input" id="ellipseInputs">
+                    <label for="semiMajor">Semi-Major Axis:</label>
+                    <input type="number" id="semiMajor" placeholder="Enter value">
+                </div>
+                
+                <div class="input-group shape-input" id="ellipseInputs2">
+                    <label for="semiMinor">Semi-Minor Axis:</label>
+                    <input type="number" id="semiMinor" placeholder="Enter value">
+                </div>
+            </div>
+            
+            <button id="calculateShape" class="btn"><i class="fas fa-calculator"></i> Calculate</button>
+            
+            <div class="input-group">
+                <label>Results:</label>
+                <div class="result-box">
+                    <div id="areaResult">Area: </div>
+                    <div id="perimeterResult">Perimeter: </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Temperature Converter Section -->
+        <section id="temperature" class="calculator-section">
+            <h2 class="section-title"><i class="fas fa-temperature-high"></i> Temperature Converter</h2>
+            
+            <div class="input-group">
+                <label for="conversionType">Conversion Type:</label>
+                <select id="conversionType">
+                    <option value="cToF">Celsius to Fahrenheit</option>
+                    <option value="fToC">Fahrenheit to Celsius</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="tempInput">Enter Temperature:</label>
+                <input type="number" id="tempInput" placeholder="Enter temperature">
+            </div>
+            
+            <button id="convertTemp" class="btn"><i class="fas fa-sync-alt"></i> Convert</button>
+            
+            <div class="input-group">
+                <label>Result:</label>
+                <div class="result-box" id="tempResult">Result will appear here</div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>© 2023 Modern Super Calculator | Designed by Emmanuel Gidudu</p>
+    </footer>
+
+    <script>
+        // Tab switching functionality
+        document.querySelectorAll('.calc-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove active class from all options and sections
+                document.querySelectorAll('.calc-option').forEach(opt => opt.classList.remove('active'));
+                document.querySelectorAll('.calculator-section').forEach(section => section.classList.remove('active'));
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+                
+                // Show corresponding section
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        // Currency Conversion
+        document.getElementById('currencyConvert').addEventListener('click', function() {
+            const inputValue = parseFloat(document.getElementById('currencyValue').value);
+            
+            if (isNaN(inputValue) || inputValue <= 0) {
+                alert("Please enter a valid amount greater than zero.");
+                return;
+            }
+            
+            const result = inputValue * 3700;
+            document.getElementById('currencyResult').value = result.toLocaleString() + " UGX";
+        });
+
+        // Ordinary Calculator Functions
+        let displayValue = '0';
+
+        function updateDisplay() {
+            document.getElementById('calcDisplay').textContent = displayValue;
+        }
+
+        function appendToDisplay(value) {
+            if (displayValue === '0' && value !== '.') {
+                displayValue = value;
+            } else {
+                displayValue += value;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            displayValue = '0';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (displayValue.length > 1) {
+                displayValue = displayValue.slice(0, -1);
+            } else {
+                displayValue = '0';
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                displayValue = eval(displayValue).toString();
+            } catch (error) {
+                displayValue = 'Error';
+            }
+            updateDisplay();
+        }
+
+        // Shapes Calculator
+        document.getElementById('shapeType').addEventListener('change', function() {
+            const shape = this.value;
+            
+            // Hide all inputs first
+            document.querySelectorAll('.shape-input').forEach(input => {
+                input.style.display = 'none';
+            });
+            
+            // Show relevant inputs based on shape
+            if (shape === 'rectangle') {
+                document.getElementById('rectangleInputs').style.display = 'block';
+                document.getElementById('rectangleInputs2').style.display = 'block';
+            } else if (shape === 'triangle') {
+                document.getElementById('triangleInputs').style.display = 'block';
+                document.getElementById('triangleInputs2').style.display = 'block';
+            } else if (shape === 'circle') {
+                document.getElementById('circleInputs').style.display = 'block';
+            } else if (shape === 'ellipse') {
+                document.getElementById('ellipseInputs').style.display = 'block';
+                document.getElementById('ellipseInputs2').style.display = 'block';
+            }
+        });
+
+        document.getElementById('calculateShape').addEventListener('click', function() {
+            const shape = document.getElementById('shapeType').value;
+            let area = 0;
+            let perimeter = 0;
+            
+            if (shape === 'rectangle') {
+                const length = parseFloat(document.getElementById('length').value);
+                const width = parseFloat(document.getElementById('width').value);
+                
+                if (isNaN(length) || isNaN(width)) {
+                    alert("Please enter valid dimensions.");
+                    return;
+                }
+                
+                area = length * width;
+                perimeter = 2 * (length + width);
+                
+            } else if (shape === 'triangle') {
+                const base = parseFloat(document.getElementById('base').value);
+                const height = parseFloat(document.getElementById('height').value);
+                
+                if (isNaN(base) || isNaN(height)) {
+                    alert("Please enter valid dimensions.");
+                    return;
+                }
+                
+                area = 0.5 * base * height;
+                perimeter = "N/A"; // Simplified - real perimeter would need all three sides
+                
+            } else if (shape === 'circle') {
+                const radius = parseFloat(document.getElementById('radius').value);
+                
+                if (isNaN(radius)) {
+                    alert("Please enter a valid radius.");
+                    return;
+                }
+                
+                area = Math.PI * radius * radius;
+                perimeter = 2 * Math.PI * radius;
+                
+            } else if (shape === 'ellipse') {
+                const semiMajor = parseFloat(document.getElementById('semiMajor').value);
+                const semiMinor = parseFloat(document.getElementById('semiMinor').value);
+                
+                if (isNaN(semiMajor) || isNaN(semiMinor)) {
+                    alert("Please enter valid axes lengths.");
+                    return;
+                }
+                
+                area = Math.PI * semiMajor * semiMinor;
+                // Approximation for perimeter of ellipse
+                perimeter = Math.PI * (3*(semiMajor + semiMinor) - Math.sqrt((3*semiMajor + semiMinor) * (semiMajor + 3*semiMinor)));
+            }
+            
+            document.getElementById('areaResult').textContent = `Area: ${area.toFixed(2)}`;
+            document.getElementById('perimeterResult').textContent = `Perimeter: ${typeof perimeter === 'number' ? perimeter.toFixed(2) : perimeter}`;
+        });
+
+        // Temperature Conversion
+        document.getElementById('convertTemp').addEventListener('click', function() {
+            const conversionType = document.getElementById('conversionType').value;
+            const inputTemp = parseFloat(document.getElementById('tempInput').value);
+            
+            if (isNaN(inputTemp)) {
+                alert("Please enter a valid temperature.");
+                return;
+            }
+            
+            let result = 0;
+            if (conversionType === 'cToF') {
+                result = (inputTemp * 9/5) + 32;
+                document.getElementById('tempResult').textContent = `${inputTemp}°C = ${result.toFixed(2)}°F`;
+            } else {
+                result = (inputTemp - 32) * 5/9;
+                document.getElementById('tempResult').textContent = `${inputTemp}°F = ${result.toFixed(2)}°C`;
+            }
+        });
+
+        // Initialize the page
+        updateDisplay();
+    </script>
+</body>
+</html>
